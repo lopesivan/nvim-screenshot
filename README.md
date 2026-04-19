@@ -1,8 +1,3 @@
-Segue um README completo, já estruturado para GitHub, com foco no seu plugin e no uso com **X11 (i3wm incluído)**.
-
----
-
-````markdown
 # nvim-screenshot
 
 Plugin para Neovim que permite capturar screenshots de janelas X11 diretamente do editor, utilizando uma integração nativa em C++ via LuaJIT FFI.
