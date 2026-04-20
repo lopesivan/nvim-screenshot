@@ -199,8 +199,11 @@ ou no terminal:
 
 ```bash
 ldd nvim_screenshot.so
-```
 
+lua print(vim.inspect(require("nvim-screenshot").config))
+
+lua print(vim.inspect(require("local-nvim-screenshot").config))
+```
 ---
 
 ## 💡 Ideias futuras
