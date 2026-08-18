@@ -1,21 +1,58 @@
 local M = {}
+local ffi = require("ffi")
+
+ffi.cdef([[
+    const char *nvim_screenshot(const char *window_title, const char *save_dir);
+]])
+
+local lib = nil
 
 ---@type ScreenshotConfig
 M.config = require("nvim-screenshot.config").resolve()
+
+local function find_lib_path()
+    local src = debug.getinfo(1, "S").source:sub(2)
+    local plugin_root = src:match("(.*/)lua/nvim%-screenshot/init%.lua$")
+
+    if plugin_root then
+        return plugin_root .. "nvim_screenshot.so"
+    end
+
+    return nil
+end
 
 ---@param opts ScreenshotConfig|nil
 function M.setup(opts)
     M.config = require("nvim-screenshot.config").resolve(opts)
     vim.fn.mkdir(M.config.save_dir, "p")
+
+    local lib_path = M.config.lib_path or find_lib_path()
+    if not lib_path then
+        vim.notify(
+            "[nvim-screenshot] não foi possível localizar nvim_screenshot.so",
+            vim.log.levels.ERROR
+        )
+        return
+    end
+
+    local ok, result = pcall(ffi.load, lib_path)
+    if not ok then
+        vim.notify(
+            "[nvim-screenshot] falha ao carregar " .. lib_path .. ": " .. tostring(result),
+            vim.log.levels.ERROR
+        )
+        return
+    end
+
+    lib = result
 end
 
 function M.screenshot(title)
-    local ffi_mod = require("nvim-screenshot.ffi")
-    local ffi = require("ffi")
-
-    local ok, lib = pcall(ffi_mod.load, M.config)
-    if not ok then
-        vim.notify(lib, vim.log.levels.ERROR)
+    if not lib then
+        vim.notify(
+            "[nvim-screenshot] setup() não foi chamado ou a biblioteca não foi carregada",
+            vim.log.levels.ERROR
+        )
         return
     end
 
